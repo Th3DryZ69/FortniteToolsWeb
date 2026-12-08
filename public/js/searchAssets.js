@@ -1112,7 +1112,7 @@ async function searchAssets() {
                     return null;
                 }
 
-                const jsonPath = await fetchWithFallback('raw=true', ['https://dome-busy-spring-discover.trycloudflare.com/api/v1/export', ...endpoints]);
+                const jsonPath = await fetchWithFallback('raw=true', ['https://fortnitetools.tail7accdb.ts.net/api/v1/export', ...endpoints]);
                 const imgPath = await fetchWithFallback('ForceImage=true');
 
                 if (!jsonPath && !imgPath) {

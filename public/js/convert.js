@@ -423,7 +423,7 @@ function findAllSoundWavePaths(data) {
 
 // ── Network helpers ──────────────────────────────────────────────────────────
 
-const LOCAL_BASE   = 'https://dome-busy-spring-discover.trycloudflare.com/api/v1';
+const LOCAL_BASE   = 'https://fortnitetools.tail7accdb.ts.net/api/v1';
 const CENTRAL_BASE = 'https://fortnitecentral.genxgames.gg/api/v1';
 const DILLY_BASE   = 'https://export-service.dillyapis.com/v1';
 const NEW_DILLY_BASE   = 'https://export-service-new.dillyapis.com/v1';
