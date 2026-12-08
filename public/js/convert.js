@@ -544,8 +544,12 @@ async function resolveAssetPath(itemId, { preferDefinitionPath = true } = {}) {
         if (raw) return convertExportPath(raw);
     } catch { /* fall through */ }
 
-    // Fallback: local asset index
-    return AssetIndex.find(itemId);
+    // Secours 1 : index local des assets
+    const found = await AssetIndex.find(itemId).catch(() => null);
+    if (found) return found;
+
+    // Secours 2 : dossier par défaut des emotes
+    return `FortniteGame/Plugins/GameFeatures/BRCosmetics/Content/Athena/Items/Cosmetics/Dances/${itemId}.uasset`;
 }
 
 /**
