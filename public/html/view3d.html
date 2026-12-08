@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu 3D</title>
+<style>
+  body { margin:0; background:#16181d; color:#eee; font:14px sans-serif; overflow:hidden }
+  #info { position:fixed; top:10px; left:12px }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="info">Chargement…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const API = 'https://fortnitetools.tail7accdb.ts.net/api/v1';
+const path = new URLSearchParams(location.search).get('path') || '';
+const info = document.getElementById('info');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture;
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 10000);
+const controls = new OrbitControls(camera, renderer.domElement);
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function show(object) {
+  scene.add(object);
+  const box = new THREE.Box3().setFromObject(object);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3()).length() || 1;
+  camera.position.copy(center).add(new THREE.Vector3(0, size * 0.2, size * 1.3));
+  camera.near = size / 100;
+  camera.far = size * 100;
+  camera.updateProjectionMatrix();
+  controls.target.copy(center);
+  controls.update();
+}
+
+// Material : sphère avec sa texture de couleur et sa normal map
+async function showMaterial() {
+  const res = await fetch(`${API}/export?path=${encodeURIComponent(path)}&raw=true`);
+  const data = await res.json();
+  if (data.errored) throw new Error(data.note);
+  const params = data.jsonOutput.flatMap(o => o.Properties?.TextureParameterValues ?? []);
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.6 });
+  const loader = new THREE.TextureLoader();
+  async function apply(regex, slot, srgb) {
+    const p = params.find(x => regex.test(x.ParameterInfo?.Name ?? '') && x.ParameterValue?.ObjectPath);
+    if (!p) return false;
+    const file = p.ParameterValue.ObjectPath.replace(/\.\d+$/, '');
+    const tex = await loader.loadAsync(`${API}/export?path=${encodeURIComponent(file)}`);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+    material[slot] = tex;
+    return true;
+  }
+  const color = await apply(/diffuse|base.?color|albedo/i, 'map', true);
+  const normal = await apply(/normal/i, 'normalMap', false);
+  material.normalScale.set(1, -1); // normales Unreal (DirectX)
+  show(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), material));
+  info.textContent = color || normal ? 'Aperçu approximatif du material' : 'Aucune texture reconnue dans ce material';
+}
+
+try {
+  const res = await fetch(`${API}/mesh?path=${encodeURIComponent(path)}`);
+  if (res.ok) {
+    const gltf = await new GLTFLoader().parseAsync(await res.arrayBuffer(), '');
+    show(gltf.scene);
+    info.textContent = path.split('/').pop();
+  } else if (res.status === 404) {
+    await showMaterial();
+  } else {
+    throw new Error('Erreur du serveur ' + res.status);
+  }
+} catch (e) {
+  info.textContent = 'Impossible d’afficher : ' + e.message;
+}
+</script>
+</body>
+</html>

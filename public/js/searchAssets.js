@@ -1168,6 +1168,14 @@ async function searchAssets() {
                 viewBtn
             );
 
+            const view3dBtn = document.createElement('button');
+            view3dBtn.className = 'view-btn';
+            view3dBtn.innerHTML = '🧊';
+            view3dBtn.title = 'View 3D';
+            view3dBtn.addEventListener('click', () =>
+                window.open(`view3d.html?path=${encodeURIComponent(raw)}`, '_blank'));
+            actions.appendChild(view3dBtn);
+
             actions.appendChild(
                 copyBtn
             );
