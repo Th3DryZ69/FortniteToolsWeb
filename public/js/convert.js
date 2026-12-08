@@ -423,6 +423,7 @@ function findAllSoundWavePaths(data) {
 
 // ── Network helpers ──────────────────────────────────────────────────────────
 
+const LOCAL_BASE   = 'https://dome-busy-spring-discover.trycloudflare.com/api/v1';
 const CENTRAL_BASE = 'https://fortnitecentral.genxgames.gg/api/v1';
 const DILLY_BASE   = 'https://export-service.dillyapis.com/v1';
 const NEW_DILLY_BASE   = 'https://export-service-new.dillyapis.com/v1';
@@ -463,6 +464,12 @@ const NEW_DILLY_BASE   = 'https://export-service-new.dillyapis.com/v1';
 async function fetchExportData(assetPath) {
     if (!assetPath) return null;
     const encoded = encodeURIComponent(assetPath);
+    // API locale en premier ; si elle est éteinte ou échoue, on passe aux autres
+    try {
+        const res = await fetch(`${LOCAL_BASE}/export?path=${encoded}`);
+        const data = await res.json();
+        if (res.ok && !data.errored) return data;
+    } catch { /* fall through */ }
     // Primary
     try {
         const res = await fetch(

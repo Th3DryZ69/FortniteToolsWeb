@@ -1083,8 +1083,8 @@ async function searchAssets() {
                     'https://export-service-central.dillyapis.com/v1/export'
                 ];
 
-                async function fetchWithFallback(params) {
-                    for (const endpoint of endpoints) {
+                async function fetchWithFallback(params, list = endpoints) {
+                    for (const endpoint of list) {
                         try {
                             const url = `${endpoint}?path=${encoded}&${params}`;
 
@@ -1112,7 +1112,7 @@ async function searchAssets() {
                     return null;
                 }
 
-                const jsonPath = await fetchWithFallback('raw=true');
+                const jsonPath = await fetchWithFallback('raw=true', ['https://dome-busy-spring-discover.trycloudflare.com/api/v1/export', ...endpoints]);
                 const imgPath = await fetchWithFallback('ForceImage=true');
 
                 if (!jsonPath && !imgPath) {
