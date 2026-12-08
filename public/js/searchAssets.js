@@ -1089,6 +1089,7 @@ async function searchAssets() {
                             const url = `${endpoint}?path=${encoded}&${params}`;
 
                             const res = await fetch(url);
+                            if (res.ok && res.headers.get('content-type')?.startsWith('image/')) return url;
                             const data = await res.json();
 
                             if (
@@ -1113,7 +1114,7 @@ async function searchAssets() {
                 }
 
                 const jsonPath = await fetchWithFallback('raw=true', ['https://fortnitetools.tail7accdb.ts.net/api/v1/export', ...endpoints]);
-                const imgPath = await fetchWithFallback('ForceImage=true');
+                const imgPath = await fetchWithFallback('ForceImage=true', ['https://fortnitetools.tail7accdb.ts.net/api/v1/export', ...endpoints]);
 
                 if (!jsonPath && !imgPath) {
                     console.error('All export endpoints failed.');
