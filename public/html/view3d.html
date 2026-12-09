@@ -76,7 +76,7 @@ async function showMaterial() {
   const normal = await apply(/normal/i, 'normalMap', false);
   material.normalScale.set(1, -1); // normales Unreal (DirectX)
   show(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), material));
-  info.textContent = color || normal ? 'Aperçu approximatif du material' : 'Aucune texture reconnue dans ce material';
+  info.textContent = color || normal ? 'Rough overview of the material' : 'No recognized textures in this material';
 }
 
 try {
@@ -88,10 +88,10 @@ try {
   } else if (res.status === 404) {
     await showMaterial();
   } else {
-    throw new Error('Erreur du serveur ' + res.status);
+    throw new Error('Server error ' + res.status);
   }
 } catch (e) {
-  info.textContent = 'Impossible d’afficher : ' + e.message;
+  info.textContent = 'Unable to display : ' + e.message;
 }
 </script>
 </body>

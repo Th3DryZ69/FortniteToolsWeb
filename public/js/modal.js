@@ -35,7 +35,7 @@
     <header>
       <div class="ttl"><b></b><small></small></div>
       <span class="tools"></span>
-      <button data-close title="Fermer (Échap)" aria-label="Fermer">✕</button>
+      <button data-close title="Close (Escape)" aria-label="Close">✕</button>
     </header>
     <div class="body"></div></div>`;
   document.body.appendChild(root);
@@ -71,9 +71,9 @@
 
   window.FNModal = {
     open3d(path) {
-      show('Vue 3D', path, true);
+      show('View 3D', path, true);
       const frame = document.createElement('iframe');
-      frame.title = 'Vue 3D';
+      frame.title = 'View 3D';
       frame.src = `view3d.html?path=${encodeURIComponent(path)}`;
       $('.body').appendChild(frame);
     },
@@ -81,17 +81,17 @@
     async openJson(jsonUrl, imgUrl, path) {
       show('JSON', path, false);
       const body = $('.body');
-      body.textContent = 'Chargement…';
+      body.textContent = 'Loading…';
       try {
         const res = await fetch(jsonUrl);
-        if (!res.ok) throw new Error(`Erreur ${res.status}`);
+        if (!res.ok) throw new Error(`Error ${res.status}`);
         const text = JSON.stringify(await res.json(), null, 2);
 
         const pre = document.createElement('pre');
         let full = false, hits = [], cur = -1;
         const search = document.createElement('input');
         search.type = 'search';
-        search.placeholder = 'Rechercher (Entrée = suivant)';
+        search.placeholder = 'Search (Enter = next)';
 
         const render = () => {
           const shown = full ? text : text.slice(0, MAX_CHARS);
@@ -116,12 +116,12 @@
         search.oninput = render;
         search.onkeydown = e => { if (e.key === 'Enter') go(e.shiftKey ? -1 : 1); };
 
-        const copy = button('Copier', async () => {
+        const copy = button('Copy', async () => {
           await navigator.clipboard.writeText(text);
-          copy.textContent = 'Copié ✔';
-          setTimeout(() => (copy.textContent = 'Copier'), 1500);
+          copy.textContent = 'Copied ✔';
+          setTimeout(() => (copy.textContent = 'Copy'), 1500);
         });
-        const download = button('Télécharger', () => {
+        const download = button('Download', () => {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
           a.download = (path.split('/').pop() || 'export').replace(/\.uasset$/i, '') + '.json';
@@ -141,14 +141,14 @@
         if (text.length > MAX_CHARS) {
           const note = document.createElement('p');
           note.className = 'note';
-          note.append(`Affichage partiel (${MAX_CHARS.toLocaleString('fr-FR')} sur ${text.length.toLocaleString('fr-FR')} caractères). `,
-            button('Tout afficher', () => { full = true; note.remove(); render(); }));
+          note.append(`Partial display (${MAX_CHARS.toLocaleString('fr-FR')} out of ${text.length.toLocaleString('fr-FR')} characters). `,
+            button('Show all', () => { full = true; note.remove(); render(); }));
           body.appendChild(note);
         }
         body.appendChild(pre);
         render();
       } catch (e) {
-        body.textContent = 'Erreur : ' + e.message;
+        body.textContent = 'Error : ' + e.message;
       }
     },
   };
