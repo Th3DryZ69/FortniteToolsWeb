@@ -304,149 +304,8 @@ function copyToClipboard(text, btn) {
         });
 }
 
-function openJsonViewer(jsonPath, imgPath,filePath) {
-    const newWindow = window.open();
-
-    if (!newWindow) {
-        alert('Please allow popups for this website.');
-        return;
-    }
-
-    newWindow.document.write(`
-        <!DOCTYPE html>
-
-        <html lang="en">
-
-        <head>
-            <meta charset="UTF-8">
-
-            <meta
-                name="viewport"
-                content="width=device-width, initial-scale=1.0"
-            >
-
-            <title>JSON Viewer</title>
-
-            <style>
-                * {
-                    box-sizing: border-box;
-                }
-
-                body {
-                    font-family: 'Courier New', monospace;
-                    background: #27272f;
-                    color: #929295;
-                    margin: 0;
-                    padding: 20px;
-                }
-
-                h2 {
-                    color: #ec7519;
-                    margin: 0 0 6px;
-                    font-size: 15px;
-                }
-
-                .filepath {
-                    font-size: 11px;
-                    color: #555;
-                    margin-bottom: 16px;
-                    word-break: break-all;
-                }
-
-                pre {
-                    background: #32333d;
-                    border: 1px solid #3e3f4a;
-                    padding: 14px;
-                    border-radius: 8px;
-                    overflow-x: auto;
-                    font-size: 12px;
-                    line-height: 1.6;
-                }
-
-                .loading {
-                    color: #929295;
-                    font-size: 13px;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                }
-
-                .spinner {
-                    width: 14px;
-                    height: 14px;
-                    border: 2px solid #3e3f4a;
-                    border-top-color: #ec7519;
-                    border-radius: 50%;
-                    animation: spin 0.7s linear infinite;
-                }
-
-                @keyframes spin {
-                    to {
-                        transform: rotate(360deg);
-                    }
-                }
-            </style>
-
-        </head>
-
-        <body>
-
-            <h2>JSON Viewer</h2>
-
-            <div class="filepath">
-                ${filePath}
-            </div>
-
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                Loading JSON data...
-            </div>
-
-            <img src="${imgPath}" alt="">
-            <pre id="json-content"></pre>
-
-            <script>
-                async function fetchJsonData(url) {
-                    try {
-                        const r = await fetch(url);
-
-                        if (!r.ok) {
-                            throw new Error(
-                                'Network response was not ok'
-                            );
-                        }
-
-                        const data = await r.json();
-
-                        document.getElementById(
-                            'loading'
-                        ).style.display = 'none';
-
-                        document.getElementById(
-                            'json-content'
-                        ).textContent =
-                            JSON.stringify(data, null, 4);
-
-                    } catch (err) {
-
-                        document.getElementById(
-                            'loading'
-                        ).textContent =
-                            'Error: ' + err.message;
-                    }
-                }
-
-                fetchJsonData(
-                    '${jsonPath}'
-                );
-            <\/script>
-
-        </body>
-
-        </html>
-    `);
-
-    newWindow.document.close();
+function openJsonViewer(jsonPath, imgPath, filePath) {
+    FNModal.openJson(jsonPath, imgPath, filePath);
 }
 
 function formatAssetPath(assetPath) {
@@ -1173,8 +1032,21 @@ async function searchAssets() {
             view3dBtn.innerHTML = '🧊';
             view3dBtn.title = 'View 3D';
             view3dBtn.addEventListener('click', () =>
-                window.open(`view3d.html?path=${encodeURIComponent(raw)}`, '_blank'));
+                FNModal.open3d(raw));
             actions.appendChild(view3dBtn);
+
+            // Son : lecteur flottant (lecture, pause, stop, volume, position)
+            if (/(^|\/)(SC_|SW_|SB_|Wave_|Cue_|MS_)|\/(Sounds?|Audio|Music)\//i.test(raw)) {
+                const playBtn = document.createElement('button');
+                playBtn.className = 'view-btn';
+                playBtn.innerHTML = '🔊';
+                playBtn.title = 'Écouter';
+                playBtn.addEventListener('click', () =>
+                    window.FNPlayer.play(
+                        `https://fortnitetools.tail7accdb.ts.net/api/v1/audio?path=${encodeURIComponent(raw)}`,
+                        raw.split('/').pop().replace(/\.uasset$/i, '')));
+                actions.appendChild(playBtn);
+            }
 
             actions.appendChild(
                 copyBtn
