@@ -4,7 +4,7 @@
   root.id = 'fn-player';
   root.hidden = true;
   root.innerHTML = `
-    <div class="fn-title"><span id="fn-name"></span><span class="fn-status" id="fn-status"></span><button class="fn-btn" id="fn-close" title="Fermer" aria-label="Fermer le lecteur">✕</button></div>
+    <div class="fn-title"><span id="fn-name"></span><span class="fn-status" id="fn-status"></span><button class="fn-btn" id="fn-close" title="Close" aria-label="Close player">✕</button></div>
     <div class="fn-ctl">
       <button class="fn-btn" id="fn-back" title="Go back 10s" aria-label="Rewind 10 seconds">−10</button>
       <button class="fn-btn" id="fn-toggle" title="Play / Pause" aria-label="Play or pause">▶</button>
