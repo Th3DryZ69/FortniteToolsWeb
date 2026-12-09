@@ -6,13 +6,13 @@
   root.innerHTML = `
     <div class="fn-title"><span id="fn-name"></span><span class="fn-status" id="fn-status"></span><button class="fn-btn" id="fn-close" title="Fermer" aria-label="Fermer le lecteur">✕</button></div>
     <div class="fn-ctl">
-      <button class="fn-btn" id="fn-back" title="Reculer de 10 s" aria-label="Reculer de 10 secondes">−10</button>
-      <button class="fn-btn" id="fn-toggle" title="Lecture / Pause" aria-label="Lecture ou pause">▶</button>
+      <button class="fn-btn" id="fn-back" title="Go back 10s" aria-label="Rewind 10 seconds">−10</button>
+      <button class="fn-btn" id="fn-toggle" title="Play / Pause" aria-label="Play or pause">▶</button>
       <button class="fn-btn" id="fn-stop" title="Stop" aria-label="Stop">■</button>
-      <button class="fn-btn" id="fn-fwd" title="Avancer de 10 s" aria-label="Avancer de 10 secondes">+10</button>
+      <button class="fn-btn" id="fn-fwd" title="Go forward 10s" aria-label="Fast forward 10 seconds">+10</button>
     </div>
     <div class="fn-seek"><span id="fn-cur">0:00</span><input type="range" id="fn-seek" min="0" max="1000" value="0" aria-label="Position"><span id="fn-dur">0:00</span></div>
-    <div class="fn-vol"><button class="fn-btn" id="fn-mute" title="Muet" aria-label="Muet">🔊</button><input type="range" id="fn-vol" min="0" max="100" value="80" aria-label="Volume"></div>`;
+    <div class="fn-vol"><button class="fn-btn" id="fn-mute" title="Mute" aria-label="Mute">🔊</button><input type="range" id="fn-vol" min="0" max="100" value="80" aria-label="Volume"></div>`;
   document.body.appendChild(root);
   const style = document.createElement('style');
   style.textContent = `
@@ -57,9 +57,9 @@
   seek.oninput = () => { dragging = true; $('fn-cur').textContent = fmt(seek.value / 1000 * audio.duration); };
   seek.onchange = () => { audio.currentTime = seek.value / 1000 * audio.duration; dragging = false; };
 
-  audio.onplay = () => { $('fn-toggle').textContent = '⏸'; status('Lecture'); };
-  audio.onpause = () => { $('fn-toggle').textContent = '▶'; if (!audio.ended) status('En pause'); };
-  audio.onended = () => { $('fn-toggle').textContent = '▶'; status('Terminé'); };
+  audio.onplay = () => { $('fn-toggle').textContent = '⏸'; status('Play'); };
+  audio.onpause = () => { $('fn-toggle').textContent = '▶'; if (!audio.ended) status('On a break'); };
+  audio.onended = () => { $('fn-toggle').textContent = '▶'; status('Finished'); };
   audio.onloadedmetadata = () => { $('fn-dur').textContent = fmt(audio.duration); };
   audio.ontimeupdate = () => {
     if (dragging || !audio.duration) return;
@@ -81,20 +81,20 @@
       $('fn-name').textContent = title || 'Audio';
       $('fn-toggle').textContent = '▶';
       seek.value = 0; $('fn-cur').textContent = '0:00'; $('fn-dur').textContent = '0:00';
-      status('Chargement…');
+      status('Loading…');
       try {
         const res = await fetch(url);
         const type = res.headers.get('content-type') || '';
         if (!res.ok || type.includes('json')) {
           const note = type.includes('json') ? (await res.json()).note : '';
-          throw new Error(note || `Erreur ${res.status}`);
+          throw new Error(note || `Error ${res.status}`);
         }
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         objectUrl = URL.createObjectURL(await res.blob());
         audio.src = objectUrl;
         await audio.play();
       } catch (e) {
-        status(e.message === 'Failed to fetch' ? 'Serveur injoignable' : e.message, true);
+        status(e.message === 'Failed to fetch' ? 'Server unreachable' : e.message, true);
       }
     },
   };
