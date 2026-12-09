@@ -91,7 +91,7 @@
         let full = false, hits = [], cur = -1;
         const search = document.createElement('input');
         search.type = 'search';
-        search.placeholder = 'Search (Enter = next)';
+        search.placeholder = 'Search…';
 
         const render = () => {
           const shown = full ? text : text.slice(0, MAX_CHARS);
@@ -141,7 +141,7 @@
         if (text.length > MAX_CHARS) {
           const note = document.createElement('p');
           note.className = 'note';
-          note.append(`Partial display (${MAX_CHARS.toLocaleString('fr-FR')} out of ${text.length.toLocaleString('fr-FR')} characters). `,
+          note.append(`Partial display (${MAX_CHARS.toLocaleString('en-US')} out of ${text.length.toLocaleString('en-US')} characters). `,
             button('Show all', () => { full = true; note.remove(); render(); }));
           body.appendChild(note);
         }
