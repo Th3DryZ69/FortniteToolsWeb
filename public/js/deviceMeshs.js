@@ -292,4 +292,6 @@ document.getElementById('showAllToggle').addEventListener('click', function () {
     });
 
     this.textContent = showingAll ? '🙈 Hide Unavailable' : '👁 Show All';
+    this.classList.toggle('active', showingAll);
+    this.setAttribute('aria-pressed', showingAll);
 });

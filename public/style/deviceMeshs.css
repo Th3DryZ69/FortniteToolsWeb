@@ -336,6 +336,29 @@ footer a { color: #ec7519; }
 @media (max-width: 900px) {
     #meshDiv { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); width: 96%; }
 }
+/* ── Show All ── */
+.toolbar {
+    width: 94%;
+    max-width: 1440px;
+    margin: 24px auto 0;
+}
+.toolbar + #meshDiv { margin-top: 16px; }
+#showAllToggle {
+    background-color: transparent;
+    color: #ec7519;
+    border: 1px solid #ec7519;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-family: 'FiraCode', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+#showAllToggle:hover { background-color: rgba(236,117,25,0.1); }
+#showAllToggle:active { transform: scale(0.97); }
+#showAllToggle:focus-visible { outline: 2px solid #ec7519; outline-offset: 2px; }
+#showAllToggle.active { background-color: #ec7519; color: #27272f; font-weight: 700; }
+
 @media (max-width: 600px) {
     #header-container { flex-direction: column; height: auto; padding: 10px 16px; gap: 8px; }
     nav ul { gap: 12px; justify-content: center; }
