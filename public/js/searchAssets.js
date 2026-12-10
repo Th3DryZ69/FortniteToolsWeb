@@ -1040,7 +1040,7 @@ async function searchAssets() {
                 const playBtn = document.createElement('button');
                 playBtn.className = 'view-btn';
                 playBtn.innerHTML = '🔊';
-                playBtn.title = 'Écouter';
+                playBtn.title = 'Listen';
                 playBtn.addEventListener('click', () =>
                     window.FNPlayer.play(
                         `https://fortnitetools.tail7accdb.ts.net/api/v1/audio?path=${encodeURIComponent(raw)}`,
